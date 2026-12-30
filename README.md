@@ -11,17 +11,17 @@ The scripts that draw the figures are not included. The figures were drawn from 
 
 ## Setup
 
-1. Install Python 3.12 and the packages in `requirements.txt`. The published results were produced with Python 3.12.3 and the package versions listed there. Everything runs on the CPU.
+1. Install Python 3.12 and the packages in `code/requirements.txt`. The published results were produced with Python 3.12.3 and the package versions listed there. Everything runs on the CPU.
 
    ```bash
-   pip install -r requirements.txt
+   pip install -r code/requirements.txt
    ```
 
-2. Put the data, which are released with the article, next to this folder:
+2. Download the data from Dryad (https://doi.org/10.5061/dryad.15dv41pd7) and unzip them so that `data/` is next to `code/`:
 
    ```text
-   <folder>/
-   ├── code/            (this folder)
+   <folder>/            (this repository)
+   ├── code/
    └── data/
        ├── folds.csv
        └── drives/      (99 .npz files)
@@ -32,13 +32,13 @@ The scripts that draw the figures are not included. The figures were drawn from 
 ## Running
 
 ```bash
-bash run_all.sh         # trains one model at a time
-JOBS=4 bash run_all.sh  # trains four models at a time, 2 threads each
+bash code/run_all.sh         # trains one model at a time
+JOBS=4 bash code/run_all.sh  # trains four models at a time, 2 threads each
 ```
 
 - **Run time.** About 15 h on one CPU core. Almost all of it is step s2b: 61 training runs of 5–21 min each.
 - **Results.** Result tables go to `<folder>/outputs/`. Fitted models and logs go to `<folder>/runs/`.
-- **Single steps.** Each step can be run on its own from this folder, for example `python s4_reference.py`. Later steps read the models that earlier steps wrote, so run the steps in the order of `run_all.sh`.
+- **Single steps.** Each step can be run on its own from the `code/` folder, for example `python s4_reference.py`. Later steps read the models that earlier steps wrote, so run the steps in the order of `run_all.sh`.
 - **Options.** These environment variables change the defaults:
   - `AIF_OUT`: where result tables are written;
   - `AIF_RUNS`: where models and logs are written;
@@ -48,6 +48,8 @@ JOBS=4 bash run_all.sh  # trains four models at a time, 2 threads each
 ## Agreement with the published results
 
 `run_all.sh` sets single-threaded BLAS and two PyTorch threads, as used for the published results. Set the same variables (see `run_all.sh`) when you run steps on their own.
+
+The checks below were made before the last revision of the article, which corrected the heading signal in the data and the parameter recovery (s5, s5b). The code of all other steps is unchanged.
 
 - **Training (s2b, s5).** Training uses PyTorch in float32 and is not bitwise repeatable: repeated runs differ in the last digits, also with the original code.
   - We retrained the reference model, three fold-1 models and one parameter-recovery run.
@@ -71,7 +73,7 @@ Section numbers refer to the article: 3.1 Model fitting and validation, 3.2 Obse
 | `s3d_free_running.py` | Posterior-predictive checks; braking of the model in free-running simulation | `cv_braking_freerun.csv`, `cv_freerun_summary.json` | 3.1, 3.3 |
 | `s4_reference.py` | Reference model: Tables 2 and 3, values plotted in Figures 2–5, preferences, context use, inferred latency by condition and its relation to behavior | `ref_*.csv` (7 files), `ref_summary.json` | Tables 2–3, Figures 2–5, 3.2, 3.3 |
 | `s4b_occupancy_vs_dynamics.py` | Effect of latency on context dynamics versus context occupancy | `occupancy_vs_dynamics.json` | 3.3 |
-| `s5_recovery.py 1`, `s5_recovery.py 2`, then `s5b_recovery_summary.py` | Parameter and latency recovery on synthetic drives (two seeds) | `recovery_summary.csv`, `recovery_latency.csv` | 3.1 |
+| `s5_recovery.py 1`, `s5_recovery.py 2`, then `s5b_recovery_summary.py` | Parameter and latency recovery on synthetic drives (two seeds): correlation, MAE and RMSE after aligning the recovered context states with the generating ones | `recovery_summary.csv`, `recovery_latency.csv` | 3.1 |
 | `s5c_cluster_recovery.py` | Recovery of the context and action-mode clustering | `cluster_recovery.json` | 3.1 |
 | `s6_sensitivity.py` | Sensitivity settings: 10 or 30 contexts (default 20), 5 or 9 bins (default 7), 10 or 20 action modes (default 15), and a joint ego-speed × inverse-TTC channel | `sens_settings.csv` | Methods |
 | `s7_extra_numbers.py` | Action prediction and policy entropy under low versus high latency; context belief versus k-means assignment; mutual information between the channels | `extra_numbers.json` | 3.2, 3.3, Methods |
