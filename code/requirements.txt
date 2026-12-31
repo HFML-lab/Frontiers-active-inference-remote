@@ -1,0 +1,7 @@
+# Versions used for the published results (Python 3.12.3); other recent versions should agree up to floating-point rounding.
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.9.0
+statsmodels==0.14.6
+torch==2.12.0
